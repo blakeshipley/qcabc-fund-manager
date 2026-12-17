@@ -1,36 +1,39 @@
-# Repo
+# Goal
 
-Solidity fund-manager contracts for QCABC (Foundry). Handles deposits, redemptions, share pricing, and portfolio updates. This is money-related code. There is no Vercel app here; the UI lives in `qcabc-fund-manager-ui`.
+Preserve QCABC fund accounting, authorization, and the economic behavior of deposits, redemptions, share pricing, fees, and portfolio updates. Deliver the requested change within scope and follow existing contract conventions.
 
-# Commands
+# Context
 
-- Install: `make install` (or `forge install`)
-- Build: `make build` or `forge build`
-- Tests: `make test` or `forge test`
-- Format: `make format` or `forge fmt`
+- Solidity contracts built with Foundry. The default branch is `master`.
+- `src/FundManager.sol` manages fund operations. `src/ShareToken.sol` represents fund ownership.
+- Existing tests live in `test/unit/` and `test/fuzz/`. See `README.md` for architecture and access controls.
+- The UI lives in the separate `qcabc-fund-manager-ui` repository. Merging here does not deploy contracts.
 
-Do not run `make deploy` or other deploy targets unless Blake explicitly asked to deploy.
+# Success criteria and verification
 
-# Verify
+- Requested behavior works, existing financial and authorization invariants hold, and the diff contains no unrelated changes.
+- Review your own code and aim for efficient code that isn't needlessly large.
+- Run `forge build`, `forge fmt --check`, `forge build --sizes`, and `forge test -vvv` in an environment isolated from real credentials.
+- If a check fails or cannot run, investigate within scope and complete the remaining work. Ask Blake before substituting a different outcome.
+- Report what changed, what passed, and what remains unverified.
 
-`standard` (default in this repo, because it is money/contract code): `forge build` and existing tests for the touched area pass, and the diff matches the ask. Do not add tests.
+# Hard constraints
 
-# Ship mode
-
-`ship_mode: pr`. Open a PR and wait for Blake. If Blake says "commit to main" or "ship it direct" for a task, the agent may commit to `master` (default branch) once verify passes. That still does not authorize a contract deploy.
-
-# Task sizing
-
-Small is the default and needs no planning step. Large means multi-area features, schema or migrations, auth, payments or money, about 300 lines or more or about 8 files or more, or Blake saying "plan this". Large tasks get a plan split into small PRs.
-
-# Don'ts
-
+- Never read real `.env` or credential files. Never print secrets, keys, or account names. Never commit secrets.
+- Never access, copy, move, or modify signing keys.
+- Do not merge, deploy, broadcast, sign transactions, verify contracts on a block explorer, or perform live financial actions without Blake's explicit approval.
+- Do not change fee, whitelist, oracle, or access-control behavior unless explicitly requested.
+- Handle token amounts using the correct decimals. USDC uses 6 decimals.
 - No new tests, CI workflows, or dependencies unless asked.
-- Do not read real `.env` files or print secrets, keys, or account names. Agents never commit secrets.
-- Do not merge, deploy, broadcast, or verify contracts without Blake's go-ahead.
-- Do not change fee, whitelist, oracle, or access-control behavior unless that is the ask.
-- Handle token amounts with the correct decimals (USDC is 6).
+- No restarts, edits, commits, or deploys on the Mac mini without Blake's explicit approval.
 
-# Review
+# Delivery
 
-One pass, blockers only, at most 2 fix rounds. Do not nitpick small improvements or get stuck in a loop.
+- `ship_mode: pr`. Open a PR targeting `master` and wait for Blake.
+- If Blake explicitly says "commit to main" or "ship it direct", commit directly to `master` after verification passes. This does not authorize deployment.
+
+# Repo-specific notes
+
+- Prefer direct Foundry commands. `Makefile` automatically includes `.env` when present.
+- Preserve matching deposit and share token decimals. `ShareToken` uses 6 decimals, and `FundManager` scales share prices by `10 ** i_shareDecimals` despite references to 18 decimals in the documentation.
+- Preserve rounding behavior, fee deductions before share minting, redemption liquidity and valuation freshness checks, and authorization for portfolio updates.
